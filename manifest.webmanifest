@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "バーコードバトルRPG",
+  "short_name": "バーコードバトル",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10221b",
+  "theme_color": "#102821",
+  "icons": [
+    {"src":"assets/icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"assets/icon-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

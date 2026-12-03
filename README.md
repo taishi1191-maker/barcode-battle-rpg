@@ -1,6 +1,10 @@
-# Barcode Battle RPG 2.0.0
-ZIPを展開し、index.html、style.css、game.js、version.json、README.md と assets フォルダーを、既存リポジトリの GitHub Pages 公開ブランチのルートに上書きします。コミット後、Actions の Pages デプロイが成功したらゲームURLを再読み込みしてください。
+# Barcode Battle RPG 2.1.0
+ZIPを展開し、index.html、style.css、game.js、version.json、README.md、manifest.webmanifest と assets フォルダーを、既存リポジトリの GitHub Pages 公開ブランチのルートに上書きします。コミット後、Actions の Pages デプロイが成功したらゲームURLを再読み込みしてください。
 
 番号入力で召喚、最大3人で編成、装備購入、戦闘と自動周回、最大8時間の放置報酬、戦歴を利用できます。最初の試作版の同じURL・ブラウザのセーブを引き継ぎます。端末をまたぐ同期とカメラ読み取りはありません。
 
 次回の更新では version.json と game.js 内の VERSION、index.html のアセット参照のバージョンを揃えます。更新確認はサーバーに公開されたバージョンを確認し、新版があればページを再読み込みします。ZIP自体を画面から適用する機能ではありません。
+
+v2.1.0では manifest.webmanifest も配置してください。iPhoneではSafariの共有メニューから「ホーム画面に追加」で専用アイコンを使えます。既存アイコンに古い画像が残る場合は、公開ページを開いてから追加し直してください。
+
+通常キャラ10人と★6の別衣装10人を追加。図鑑で仲間・魔物・舞台の絵を確認できます。★6は未登録のバーコード番号を召喚した際の番号ごとの判定で決まります。同じ番号を繰り返しても結果は変わりません。戦場の魔物と背景は5層ごとに変わります。v2.0.0の同じURL・ブラウザの保存データを引き継ぎます。
