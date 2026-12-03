@@ -14,3 +14,6 @@ nav button{padding-inline:3px}
 .gallery-card small{color:#ecd595}
 .gallery-large{display:block;max-width:100%;max-height:55svh;margin:10px auto;object-fit:contain}
 .gacha-result{display:block;width:100%;height:min(32svh,250px);object-fit:contain;margin:8px auto}
+
+.foes figure{width:min(100%,165px)}
+.foes img{display:block;width:100%;height:clamp(94px,24svh,190px);max-height:none;object-fit:contain;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 7px 5px #15201885)}

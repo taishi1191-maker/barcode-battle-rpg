@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '2.2.0';
+const VERSION = '2.3.0';
 const KEY = 'barcode-rpg-v2';
 const heroes = ['リネット','フレア','ミレイ','ルチカ','ノエル','シエラ','ルミナ','ネリネ'];
 const elements = ['風','炎','水','雷','土','氷','光','闇'];
@@ -82,7 +82,7 @@ function gallery(){
     });
   }else{
     const isFoe=galleryTab==='魔物';
-    cards=(isFoe?monsters:areas).map((label,i)=>'<button class="gallery-card" data-card="'+i+'"><img loading="lazy" alt="" src="assets/'+(isFoe?'foe-':'area-')+i+'.webp"><span>'+label+'</span></button>');
+    cards=(isFoe?monsters:areas).map((label,i)=>'<button class="gallery-card" data-card="'+i+'"><img loading="lazy" alt="" src="assets/'+(isFoe?'enemy-'+i+'.png':'area-'+i+'.webp')+'"><span>'+label+'</span></button>');
   }
   return '<div class="gallery-tabs">'+tabs+'</div>'+count+'<div class="gallery">'+cards.join('')+'</div>';
 }
@@ -90,10 +90,10 @@ function showCard(i){
   const unit=galleryTab==='仲間';
   const isFoe=galleryTab==='魔物';
   const card=unit?roster[i]:null;
-  const filename=unit?art(card):(isFoe?'foe-':'area-')+i;
+  const filename=unit?art(card)+'.webp':isFoe?'enemy-'+i+'.png':'stage-'+i+'.webp';
   const label=unit?unitTitle(card):(isFoe?monsters:areas)[i];
   $('title').textContent=label;
-  $('panel').innerHTML='<img class="gallery-large" alt="" src="assets/'+filename+'.webp"><p>'+(unit?attribute(card)+'属性　'+rarity(card.rank):'')+'</p><button data-view="図鑑">図鑑に戻る</button>';
+  $('panel').innerHTML='<img class="gallery-large" alt="" src="assets/'+filename+'"><p>'+(unit?attribute(card)+'属性　'+rarity(card.rank):'')+'</p><button data-view="図鑑">図鑑に戻る</button>';
 }
 function render(){
   $('power').textContent='⚔ 戦力 '+power();
@@ -102,8 +102,13 @@ function render(){
   const foes=$('foes');
   if(foes.dataset.stage!==String(foeIndex())){
     foes.dataset.stage=foeIndex();
-    foes.innerHTML='<figure><img alt="" src="assets/foe-'+foeIndex()+'.webp"><figcaption>'+monsters[foeIndex()]+'</figcaption></figure>';
-    document.querySelector('.arena').style.setProperty('--stage','url(assets/area-'+areaIndex()+'.webp)');
+    foes.innerHTML='<figure><img alt="" src="assets/enemy-'+foeIndex()+'.png"><figcaption>'+monsters[foeIndex()]+'</figcaption></figure>';
+  }
+  const arena=document.querySelector('.arena');
+  const stage=String(areaIndex());
+  if(arena.dataset.stage!==stage){
+    arena.dataset.stage=stage;
+    arena.style.setProperty('--stage','url(assets/stage-'+stage+'.webp)');
   }
   $('team').innerHTML=state.team.map(i=>{
     const u=state.units[i];
