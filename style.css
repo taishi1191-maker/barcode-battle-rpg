@@ -57,3 +57,5 @@ nav button{padding-inline:3px}
 .team:is([data-count="4"],[data-count="5"]) figure{height:100%;transform:none;min-width:0}
 .team:is([data-count="4"],[data-count="5"]) img{max-width:100%;height:calc(100% - 24px)}
 .team:is([data-count="4"],[data-count="5"]) figcaption{line-height:12px;font-size:10px}
+.solo-link{display:flex;justify-content:space-between;gap:10px;margin-top:7px;padding:9px 12px;border:1px solid #a08d5d;border-radius:10px;text-decoration:none;color:inherit;background:#193d32}
+.solo-link span{color:#ecd595;font-size:13px}

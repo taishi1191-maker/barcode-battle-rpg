@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '2.7.0';
+const VERSION = '2.8.0';
 const KEY = 'barcode-rpg-v2';
 const heroes = ['リネット','フレア','ミレイ','ルチカ','ノエル','シエラ','ルミナ','ネリネ'];
 const elements = ['風','炎','水','雷','土','氷','光','闇'];
