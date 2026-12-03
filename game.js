@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '2.5.0';
+const VERSION = '2.6.0';
 const KEY = 'barcode-rpg-v2';
 const heroes = ['リネット','フレア','ミレイ','ルチカ','ノエル','シエラ','ルミナ','ネリネ'];
 const elements = ['風','炎','水','雷','土','氷','光','闇'];
@@ -7,7 +7,10 @@ const gear = ['旅人の剣','青銅のコンパス','風切りの弓','守護�
 const relics = [
   {name:'古代の護衛剣',art:0,bonus:18,enemy:'石の番兵',power:26},
   {name:'蒼晶の戦斧',art:4,bonus:28,enemy:'蒼晶の守護者',power:80},
-  {name:'星喰いの杖',art:6,bonus:42,enemy:'星喰いの竜',power:160}
+  {name:'星喰いの杖',art:6,bonus:42,enemy:'星喰いの竜',power:160},
+  {name:'月鏡の剣',art:0,bonus:56,enemy:'月蝕の騎士',power:850},
+  {name:'雷鳴の弓',art:2,bonus:70,enemy:'天雷のグリフォン',power:1120},
+  {name:'深淵の杖',art:6,bonus:88,enemy:'深淵の古竜',power:1450}
 ];
 const shopSize=gear.length;
 gear.push(...relics.map(item=>item.name));
@@ -95,21 +98,46 @@ function formation(){
 const expeditions=[
   {star:'盾の星座',island:'古代遺跡',foe:2,stage:4},
   {star:'翼の星座',island:'氷の遺跡',foe:5,stage:7},
-  {star:'竜の星座',island:'火山の闘技場',foe:0,stage:3}
+  {star:'竜の星座',island:'火山の闘技場',foe:0,stage:3},
+  {star:'月鏡の星座',island:'夜の闘技場',foe:2,stage:1,floor:100,affinity:'光'},
+  {star:'雷鳴の星座',island:'天空の神殿',foe:5,stage:2,floor:125,affinity:'土'},
+  {star:'深淵の星座',island:'呪われた城',foe:0,stage:5,floor:150,affinity:'水'}
 ];
 const restored=i=>state.owned.includes(shopSize+i);
-const starCount=()=>expeditions.filter((_,i)=>restored(i)).length;
+const FIRST_CHAPTER=3;
+const chapterCount=(start,end)=>expeditions.slice(start,end).filter((_,i)=>restored(start+i)).length;
+const firstComplete=()=>chapterCount(0,FIRST_CHAPTER)===FIRST_CHAPTER;
+function expeditionLock(i){
+  const route=expeditions[i];
+  if(!route.floor||restored(i))return '';
+  if(!firstComplete())return '第1章をクリアすると解放';
+  if(i>FIRST_CHAPTER&&!restored(i-1))return expeditions[i-1].star+'の復元で解放';
+  if(state.floor<route.floor)return '第'+route.floor+'層に到達すると解放（現在 '+state.floor+'層）';
+  return '';
+}
+function expeditionPower(i){
+  const affinity=expeditions[i].affinity;
+  const bonus=state.team.reduce((sum,index)=>{
+    const unit=state.units[index];
+    return sum+(attribute(unit)===affinity?Math.floor(strength(unit)*0.25):0);
+  },0);
+  return power()+bonus;
+}
+function routeCard(item,i){
+  const route=expeditions[i];
+  const lock=expeditionLock(i);
+  const reward=restored(i)?'復元済み ・ 再探索 '+(route.floor?60:30)+' G':item.name+' ・ 戦力 +'+item.bonus;
+  const affinity=route.affinity?'<small>有利 '+route.affinity+'属性 +25% ／ 出撃戦力 '+expeditionPower(i)+'</small>':'';
+  return '<div class="entry"><img alt="" src="assets/gear-'+item.art+'.webp"><div class="info">'+route.star+
+    '<small>'+route.island+' ／ '+item.enemy+'（敵戦力 '+item.power+'）</small><small>'+reward+'</small>'+affinity+
+    (lock?'<small>'+lock+'</small>':'')+'</div><button data-delve="'+i+'" '+(lock?'disabled':'')+'>'+
+    (lock?'未解放':restored(i)?'再探索':'出撃')+'</button></div>';
+}
 function dungeonMenu(){
-  const intro=starCount()===expeditions.length
-    ?'三つの星座がそろい、浮遊島をつなぐ航路が開いた。'
-    :'星座が消え、浮遊島への航路が途絶えた。守護者を倒し、武器に宿る星を取り戻そう。';
-  return '<p>'+intro+'</p>'+relics.map((item,i)=>{
-    const route=expeditions[i];
-    return '<div class="entry"><img alt="" src="assets/gear-'+item.art+'.webp"><div class="info">'+route.star+
-      '<small>'+route.island+' ／ '+item.enemy+'（戦力 '+item.power+'）</small>'+
-      '<small>'+(restored(i)?'復元済み ・ 再探索 30 G':item.name+' ・ 戦力 +'+item.bonus)+'</small></div>'+
-      '<button data-delve="'+i+'">'+(restored(i)?'再探索':'出撃')+'</button></div>';
-  }).join('');
+  const chapterTwo=relics.slice(FIRST_CHAPTER).map((item,i)=>routeCard(item,i+FIRST_CHAPTER)).join('');
+  const chapterOne=relics.slice(0,FIRST_CHAPTER).map(routeCard).join('');
+  return '<h3>第2章　星の裂け目</h3><p>航路の先に、三つの星座を覆う裂け目が見つかった。守護者ごとに有利な属性を編成しよう。</p>'+
+    chapterTwo+'<h3>第1章　浮遊島の航路</h3>'+chapterOne;
 }
 function equipment(){
   wearer??=state.team[0];
@@ -189,7 +217,9 @@ function render(expedition=null){
     arena.dataset.stage=stage;
     arena.style.setProperty('--stage','url(assets/stage-'+stage+'.webp)');
   }
-  $('stars').textContent=starCount()+' / '+expeditions.length;
+  $('stars').textContent=firstComplete()
+    ?'第2章 '+chapterCount(FIRST_CHAPTER,expeditions.length)+' / 3'
+    :'第1章 '+chapterCount(0,FIRST_CHAPTER)+' / 3';
   $('team').innerHTML=state.team.map(i=>{
     const u=state.units[i];
     return '<figure>'+portrait(u)+'<figcaption>'+name(u)+' Lv.'+level(u)+'</figcaption></figure>';
@@ -203,12 +233,13 @@ function render(expedition=null){
 let activeExpedition=null;
 function battle(expedition=null){
   if(busy||document.hidden)return;
+  if(expedition!==null&&(!expeditions[expedition]||expeditionLock(expedition)))return;
   if(expedition!==null&&dialog.open)dialog.close();
   busy=true;
   activeExpedition=expedition;
   const isDungeon=expedition!==null;
   const floor=state.floor;
-  const allyPower=power();
+  const allyPower=isDungeon?expeditionPower(expedition):power();
   const win=allyPower>=(isDungeon?relics[expedition].power:enemy());
   render(expedition);
   const arena=document.querySelector('.arena');
@@ -221,12 +252,14 @@ function battle(expedition=null){
       const item=relics[expedition];
       result=item.enemy+'に敗北';
       if(win&&restored(expedition)){
-        state.gold+=30;
-        result='再探索成功　+30 G';
+        const repeatGold=expeditions[expedition].floor?60:30;
+        state.gold+=repeatGold;
+        result='再探索成功　+'+repeatGold+' G';
       }else if(win){
         state.owned.push(shopSize+expedition);
         result=expeditions[expedition].star+'を復元 ・ '+item.name+'を入手';
-        if(starCount()===expeditions.length)result+=' ／ 航路復元完了';
+        if(expedition===FIRST_CHAPTER-1&&firstComplete())result+=' ／ 第1章完了';
+        if(expedition===expeditions.length-1)result+=' ／ 星の裂け目を封印';
       }
     }else{
       state.team.forEach(i=>{state.units[i].xp+=win?2:1;});
