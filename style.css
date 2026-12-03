@@ -39,3 +39,21 @@ nav button{padding-inline:3px}
 .wearer-card[aria-pressed=true]{background:#efcc78;color:#252819}
 .arena.hit .team{animation:advance .5s ease}
 @keyframes advance{45%{transform:translateX(13px)}}
+
+.formation-dialog{width:min(97vw,510px);padding:10px}
+.formation-dialog .party-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.formation-dialog .party-slot{padding:5px 2px;gap:3px}
+.formation-dialog .party-slot img{height:47px}
+.formation-dialog .party-slot strong{font-size:11px;line-height:1.2}
+.formation-dialog .party-slot small{font-size:10px}
+.formation-dialog .party-slot button{width:100%;padding:3px 0;font-size:10px;min-height:33px}
+.leader-tag{color:#fff0a0!important;border:1px solid #cba852;border-radius:5px;padding:5px 1px}
+.skill-strip{background:#29483b;padding:8px;border-radius:8px;font-size:13px}
+.skill-strip button{padding:3px 7px}
+.formation-dialog details{font-size:12px;margin:8px 0}
+.formation-dialog details p{margin:4px 0}
+.reserve-card small{font-size:11px}
+.team:is([data-count="4"],[data-count="5"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);align-items:stretch;gap:4px;left:2%;width:49%}
+.team:is([data-count="4"],[data-count="5"]) figure{height:100%;transform:none;min-width:0}
+.team:is([data-count="4"],[data-count="5"]) img{max-width:100%;height:calc(100% - 24px)}
+.team:is([data-count="4"],[data-count="5"]) figcaption{line-height:12px;font-size:10px}
