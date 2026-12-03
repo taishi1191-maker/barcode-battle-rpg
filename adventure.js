@@ -1,14 +1,14 @@
 'use strict';
 const mainKey='barcode-rpg-v2';
 const soloKey='cloud-ruins-adventure-v3';
-const VERSION='3.0.0';
+const VERSION='3.0.1';
 const PER_CHAPTER=24;
 const CHAPTERS=12;
 const TOTAL=CHAPTERS*PER_CHAPTER;
 const MINUTE=60000;
 const MAX_CAMP=480;
 const $=id=>document.getElementById(id);
-const dialog=document.querySelector('dialog');
+const dialog=$('picker-dialog');
 const slots=['右手','左手','防具','アクセサリ'];
 const basicNames=['リネット','フレア','ミレイ','ルチカ','ノエル','シエラ','ルミナ','ネリネ'];
 const jobNames=['彩花の魔法使い','魔導学院生','焔剣士','月影の忍','星読みの念術士','森の獣使い','黒曜の魔女','聖盾騎士','機装戦士','竜翼の戦士'];
@@ -145,8 +145,7 @@ function stats(){
 function renderSetup(note=''){
   const u=unit(), values=stats();
   $('wallet').textContent='探索コイン '+solo.coins+' ／ 券 '+solo.tickets+' ／ 欠片 '+solo.fragments;
-  $('scout').innerHTML='<img alt="" src="'+portrait(u)+'"><div><strong>'+name(u)+'</strong><small>単独 Lv.'+level(u,build())+' ・ 次まで '+(15-build().levelXp%15)+' EXP ／ 個体 '+(solo.unit+1)+'</small>'+
-    '<small>攻撃 '+values.attack+' ・ 防御 '+values.guard+' ・ 素早さ '+values.speed+'</small></div><button id="pick-unit">交代</button>';
+  $('scout').innerHTML='<img alt="" src="'+portrait(u)+'"><figcaption>'+name(u)+' Lv.'+level(u,build())+'</figcaption>';
   $('loadout').innerHTML=slots.map((label,index)=>{
     const id=build().gear[index], item=catalog[id];
     return '<article class="slot"><strong>'+label+'</strong>'+
@@ -163,10 +162,14 @@ function renderSetup(note=''){
       stageLabel(i)+(i<solo.cleared?' ✓':part===23?' 守護者':'')+'</option>';
   }).join('');
   const stage=getStage(selectedStage);
+  $('home-scene').style.setProperty('--backdrop','url(assets/stage-'+stage.art+'.webp)');
+  $('home-stage').textContent=stage.name;
+  $('home-foe-art').src='assets/enemy-'+stage.foe+'.png';
+  $('home-foe').textContent=stage.enemy;
   $('stage-info').textContent=stage.enemy+' ・ HP '+stage.hp+' ／ '+(selectedStage<solo.cleared?'攻略済み':'未踏破');
   $('auto').setAttribute('aria-pressed',solo.auto);
   $('auto').textContent='オート周回 '+(solo.auto?'ON':'OFF');
-  $('setup-note').textContent=note;
+  $('setup-note').textContent=note||('攻撃 '+values.attack+' ／ 防御 '+values.guard+' ／ 素早さ '+values.speed);
 }
 function picker(slot=null){
   pickerSlot=slot;
@@ -317,7 +320,7 @@ document.addEventListener('click',e=>{
     solo.fragments-=level+1;solo.upgrades[i]=level+1;
     save();renderSetup(catalog[i].name+' を +'+(level+1)+' に強化しました。');
   }
-  if(button.dataset.slot!==undefined)picker(Number(button.dataset.slot));
+  if(button.dataset.slot!==undefined){$('equipment-dialog').close();picker(Number(button.dataset.slot));}
   if(button.dataset.clear!==undefined){
     build().gear[Number(button.dataset.clear)]=null;save();renderSetup();
   }
@@ -332,7 +335,7 @@ document.addEventListener('click',e=>{
       solo.coins-=item.cost;solo.owned.push(i);
     }
     build().gear[pickerSlot]=i;
-    save();dialog.close();renderSetup(item.name+'を装備しました。');
+    save();dialog.close();renderSetup(item.name+'を装備しました。');$('equipment-dialog').showModal();
   }
 });
 $('stage').onchange=e=>{selectedStage=Number(e.target.value);solo.stage=selectedStage;save();renderSetup();};
@@ -350,6 +353,9 @@ $('leave').onclick=()=>{
   $('combat').hidden=true;$('setup').hidden=false;
   renderSetup();
 };
+$('equipment').onclick=()=>$('equipment-dialog').showModal();
+$('destination').onclick=()=>$('destination-dialog').showModal();
+$('choose-stage').onclick=()=>$('destination-dialog').close();
 $('gacha').onclick=()=>gachaPanel();
 $('camp').onclick=campPanel;
 $('update').onclick=async()=>{

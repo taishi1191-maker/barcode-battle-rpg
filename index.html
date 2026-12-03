@@ -2,19 +2,25 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#132230">
+<meta name="theme-color" content="#102821">
 <title>雲渡りの遺跡</title>
-<link rel="stylesheet" href="adventure.css?v=3.0.0">
+<link rel="stylesheet" href="adventure.css?v=3.0.1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/crystal-180.png">
 <main>
-<header><span id="wallet"></span><button id="update">更新確認</button></header>
+<header class="home-header"><h1>雲渡りの遺跡</h1><button id="update">更新確認</button></header>
+<div id="wallet" class="home-wallet"></div>
 <section id="setup">
-<h1>雲渡りの遺跡</h1>
-<div id="scout" class="scout"></div>
-<div class="tools"><button id="gacha">仲間ガチャ</button><button id="camp">放置報酬</button></div><h2>装備</h2><div id="loadout" class="slots"></div>
-<h2>ダンジョン</h2><div class="tools"><label>章 <select id="chapter"></select></label><label>区画 <select id="stage"></select></label></div><p id="stage-info"></p><button id="auto" aria-pressed="false">オート周回 OFF</button>
-<button id="launch" class="primary">出撃する</button>
-<p id="setup-note" role="status"></p>
+  <div id="home-scene" class="scene home-scene" aria-label="探索先">
+    <div class="battle-head"><span id="home-stage"></span></div>
+    <figure id="scout"></figure>
+    <figure><img id="home-foe-art" alt=""><figcaption id="home-foe"></figcaption></figure>
+  </div>
+  <p id="setup-note" role="status"></p>
+  <div class="home-options"><button id="auto" aria-pressed="false">オート周回 OFF</button><button id="camp">放置報酬</button></div>
+  <button id="launch" class="primary">探索に出発</button>
+  <nav class="home-nav" aria-label="探索メニュー">
+    <button id="pick-unit">仲間</button><button id="equipment">装備</button><button id="destination">ダンジョン</button><button id="gacha">ガチャ</button>
+  </nav>
 </section>
 <section id="combat" hidden>
 <div id="scene" class="scene">
@@ -28,6 +34,9 @@
 <button id="leave" class="primary">撤退する</button>
 </section>
 </main>
-<dialog><header><h2 id="picker-title"></h2><form method="dialog"><button aria-label="閉じる">×</button></form></header><div id="picker"></div></dialog>
-<script defer src="adventure.js?v=3.0.0"></script>
+<dialog id="equipment-dialog"><header><h2>装備</h2><form method="dialog"><button aria-label="閉じる">×</button></form></header><div id="loadout" class="slots"></div></dialog>
+<dialog id="destination-dialog"><header><h2>ダンジョン</h2><form method="dialog"><button aria-label="閉じる">×</button></form></header>
+<div class="tools"><label>章 <select id="chapter"></select></label><label>区画 <select id="stage"></select></label></div><p id="stage-info"></p><button id="choose-stage" class="primary">この区画を選ぶ</button></dialog>
+<dialog id="picker-dialog"><header><h2 id="picker-title"></h2><form method="dialog"><button aria-label="閉じる">×</button></form></header><div id="picker"></div></dialog>
+<script defer src="adventure.js?v=3.0.1"></script>
 </html>
