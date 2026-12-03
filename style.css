@@ -19,7 +19,6 @@ nav button{padding-inline:3px}
 .foes img{display:block;width:100%;height:clamp(94px,24svh,190px);max-height:none;object-fit:contain;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 7px 5px #15201885)}
 
 #dungeon{margin-top:7px}
-.combat-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .party-grid,.reserve-grid{display:grid;gap:7px}
 .party-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .reserve-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:32svh;overflow:auto;overscroll-behavior:contain}
@@ -33,3 +32,10 @@ nav button{padding-inline:3px}
 .formation-dialog h3{font-size:15px;margin:8px 0}
 .roster-controls{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 .roster-controls select{padding:5px}
+#stars{margin-left:6px;color:#f0ce80}
+.wearer-list{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px}
+.wearer-card{flex:0 0 85px;display:grid;justify-items:center;gap:4px;padding:6px;font-size:12px}
+.wearer-card img{width:56px;height:54px;object-fit:contain}
+.wearer-card[aria-pressed=true]{background:#efcc78;color:#252819}
+.arena.hit .team{animation:advance .5s ease}
+@keyframes advance{45%{transform:translateX(13px)}}

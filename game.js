@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '2.4.0';
+const VERSION = '2.5.0';
 const KEY = 'barcode-rpg-v2';
 const heroes = ['リネット','フレア','ミレイ','ルチカ','ノエル','シエラ','ルミナ','ネリネ'];
 const elements = ['風','炎','水','雷','土','氷','光','闇'];
@@ -50,7 +50,7 @@ state.units = state.units.map(({code, ...unit}) => {
   return unit;
 });
 let busy=false;
-let encounter=null;
+let wearer=null;
 let teamFilter='all';
 let teamSort='power';
 let replaceSlot=null;
@@ -92,76 +92,43 @@ function formation(){
     '<option value="rank" '+(teamSort==='rank'?'selected':'')+'>レア度順</option></select></label></div>'+
     '<h3>控え '+candidates.length+'人</h3><div class="reserve-grid">'+(cards||'<p>該当する仲間がいません。</p>')+'</div>';
 }
+const expeditions=[
+  {star:'盾の星座',island:'古代遺跡',foe:2,stage:4},
+  {star:'翼の星座',island:'氷の遺跡',foe:5,stage:7},
+  {star:'竜の星座',island:'火山の闘技場',foe:0,stage:3}
+];
+const restored=i=>state.owned.includes(shopSize+i);
+const starCount=()=>expeditions.filter((_,i)=>restored(i)).length;
 function dungeonMenu(){
-  return '<p>手動戦闘で守護者を倒すと、初回は専用武器、再クリアでは30 Gを獲得できます。</p>'+
-    relics.map((item,i)=>'<div class="entry"><img alt="" src="assets/gear-'+item.art+'.webp"><div class="info">'+item.enemy+
-    '<small>'+item.name+' ・ 戦力 +'+item.bonus+' ／ 敵戦力 '+item.power+'</small></div>'+
-    '<button data-delve="'+i+'">'+(state.owned.includes(shopSize+i)?'再挑戦':'挑戦')+'</button></div>').join('');
+  const intro=starCount()===expeditions.length
+    ?'三つの星座がそろい、浮遊島をつなぐ航路が開いた。'
+    :'星座が消え、浮遊島への航路が途絶えた。守護者を倒し、武器に宿る星を取り戻そう。';
+  return '<p>'+intro+'</p>'+relics.map((item,i)=>{
+    const route=expeditions[i];
+    return '<div class="entry"><img alt="" src="assets/gear-'+item.art+'.webp"><div class="info">'+route.star+
+      '<small>'+route.island+' ／ '+item.enemy+'（戦力 '+item.power+'）</small>'+
+      '<small>'+(restored(i)?'復元済み ・ 再探索 30 G':item.name+' ・ 戦力 +'+item.bonus)+'</small></div>'+
+      '<button data-delve="'+i+'">'+(restored(i)?'再探索':'出撃')+'</button></div>';
+  }).join('');
 }
-function startEncounter(dungeon=null){
-  if(busy||encounter)return;
-  const target=dungeon===null?enemy():relics[dungeon].power;
-  const allyPower=power();
-  const hp=allyPower*3;
-  const foeHp=target*3;
-  encounter={dungeon,target,allyPower,hp,maxHp:hp,foeHp,maxFoeHp:foeHp,focus:0,turn:0,floor:state.floor};
-  open('手動戦闘');
-}
-function combatPanel(){
-  const e=encounter;
-  const threat=e.turn%3===2?'次は強攻撃。防御で被ダメージを大きく抑えます。':'通常攻撃を構えています。';
-  const meter=(label,hp,max)=>'<label>'+label+' '+hp+' / '+max+'<progress max="'+max+'" value="'+hp+'"></progress></label>';
-  return '<p>'+(e.dungeon===null?'第 '+e.floor+' 層 ／ '+monsters[foeIndex()]:relics[e.dungeon].enemy)+'</p>'+
-    meter('味方HP',e.hp,e.maxHp)+meter('敵HP',e.foeHp,e.maxFoeHp)+
-    '<p>'+threat+' ／ 気力 '+e.focus+' / 2</p><div class="combat-actions">'+
-    '<button data-action="attack">攻撃</button><button data-action="skill" '+(e.focus<2?'disabled':'')+'>スキル</button>'+
-    '<button data-action="guard">防御</button></div><p><button data-action="retreat">撤退</button></p>';
-}
-function combatTurn(action){
-  const e=encounter;
-  if(!e)return;
-  if(action==='retreat'){encounter=null;open(e.dungeon===null?'戦闘結果':'武器発掘','撤退しました。');return;}
-  if(action==='skill'&&e.focus<2)return;
-  const defending=action==='guard';
-  const damage=defending?0:Math.round(e.allyPower*(action==='skill'?2.25:1));
-  e.focus=action==='skill'?0:Math.min(2,e.focus+1);
-  e.foeHp=Math.max(0,e.foeHp-damage);
-  if(!e.foeHp){finishEncounter(true);return;}
-  const strong=e.turn%3===2;
-  const impact=Math.max(1,Math.round(e.target*(strong?1.6:0.65)*(defending?0.22:1)));
-  e.hp=Math.max(0,e.hp-impact);
-  e.turn++;
-  if(!e.hp){finishEncounter(false);return;}
-  open('手動戦闘',(defending?'防御':damage+' ダメージ')+' ／ 被ダメージ '+impact);
-}
-function finishEncounter(win){
-  const e=encounter;
-  encounter=null;
-  let result;
-  if(e.dungeon===null){
-    const milestone=win&&e.floor%5===0;
-    state.team.forEach(i=>{state.units[i].xp+=win?2:1;});
-    state.gold+=win?12:3;
-    if(win)state.floor++;
-    if(milestone)state.tickets++;
-    result='第 '+e.floor+' 層 '+(win?'勝利　+12 G':'敗北　+3 G')+(milestone?'・券 +1':'');
-  }else{
-    const index=shopSize+e.dungeon;
-    result=relics[e.dungeon].enemy+'に敗北';
-    if(win){
-      if(state.owned.includes(index)){
-        state.gold+=30;
-        result='発掘成功　+30 G';
-      }else{
-        state.owned.push(index);
-        result='発掘成功　'+gear[index]+' を入手。装備画面で使えます。';
-      }
-    }
-  }
-  record(result);
-  $('effect').textContent=result;
-  render();
-  open(e.dungeon===null?'戦闘結果':'武器発掘',result);
+function equipment(){
+  wearer??=state.team[0];
+  const order=[...state.team,...state.units.keys()].filter((i,pos,all)=>all.indexOf(i)===pos);
+  const unit=state.units[wearer];
+  const cards=order.map(i=>'<button class="wearer-card" aria-pressed="'+(i===wearer)+'" data-wearer="'+i+'">'+
+    portrait(state.units[i])+'<span>'+name(state.units[i])+'</span><small>'+
+    (state.team.includes(i)?'出撃中':'控え')+'</small></button>').join('');
+  return '<h3>装備する仲間</h3><div class="wearer-list">'+cards+'</div>'+
+    '<p>'+name(unit)+' ／ '+(unit.gear==null?'装備なし':gear[unit.gear])+'</p>'+
+    gear.map((g,i)=>{
+      const owned=state.owned.includes(i);
+      const current=unit.gear===i;
+      const label=current?'装備中':owned?'装備':i>=shopSize?'発掘で入手':'購入 '+(20+i*8)+' G';
+      const holder=state.units.find(u=>u.gear===i&&u!==unit);
+      return '<div class="entry"><img alt="" src="assets/gear-'+gearImage(i)+'.webp"><div class="info">'+g+
+        '<small>戦力 +'+gearBonus(i)+(holder?' ／ '+name(holder)+'が装備中':'')+'</small></div>'+
+        '<button data-gear="'+i+'" '+(current||(!owned&&i>=shopSize)?'disabled':'')+'>'+label+'</button></div>';
+    }).join('');
 }
 function accrue(){
   const now=Date.now();
@@ -203,21 +170,26 @@ function showCard(i){
   $('title').textContent=label;
   $('panel').innerHTML='<img class="gallery-large" alt="" src="assets/'+filename+'"><p>'+(unit?attribute(card)+'属性　'+rarity(card.rank):'')+'</p><button data-view="図鑑">図鑑に戻る</button>';
 }
-function render(){
+function render(expedition=null){
   $('power').textContent='⚔ 戦力 '+power();
   $('gold').textContent='● '+state.gold+' G　／　券 '+state.tickets;
-  $('stage').textContent='第 '+state.floor+' 層 ・ '+areas[areaIndex()]+'　敵 '+enemy();
+  const route=expedition===null?null:expeditions[expedition];
+  const foe=route?.foe??foeIndex();
+  const foeName=route?relics[expedition].enemy:monsters[foe];
+  const title=route?route.star+' ・ '+route.island:'第 '+state.floor+' 層 ・ '+areas[areaIndex()];
+  $('stage').textContent=title+'　敵 '+(route?relics[expedition].power:enemy());
   const foes=$('foes');
-  if(foes.dataset.stage!==String(foeIndex())){
-    foes.dataset.stage=foeIndex();
-    foes.innerHTML='<figure><img alt="" src="assets/enemy-'+foeIndex()+'.png"><figcaption>'+monsters[foeIndex()]+'</figcaption></figure>';
+  if(foes.dataset.stage!==foe+':'+foeName){
+    foes.dataset.stage=foe+':'+foeName;
+    foes.innerHTML='<figure><img alt="" src="assets/enemy-'+foe+'.png"><figcaption>'+foeName+'</figcaption></figure>';
   }
   const arena=document.querySelector('.arena');
-  const stage=String(areaIndex());
+  const stage=String(route?.stage??areaIndex());
   if(arena.dataset.stage!==stage){
     arena.dataset.stage=stage;
     arena.style.setProperty('--stage','url(assets/stage-'+stage+'.webp)');
   }
+  $('stars').textContent=starCount()+' / '+expeditions.length;
   $('team').innerHTML=state.team.map(i=>{
     const u=state.units[i];
     return '<figure>'+portrait(u)+'<figcaption>'+name(u)+' Lv.'+level(u)+'</figcaption></figure>';
@@ -228,29 +200,49 @@ function render(){
   $('fight').disabled=busy;
   $('dungeon').disabled=busy;
 }
-function battle(){
-  if(busy||encounter||document.hidden)return;
+let activeExpedition=null;
+function battle(expedition=null){
+  if(busy||document.hidden)return;
+  if(expedition!==null&&dialog.open)dialog.close();
   busy=true;
-  render();
+  activeExpedition=expedition;
+  const isDungeon=expedition!==null;
   const floor=state.floor;
-  document.querySelector('.arena').classList.add('hit');
-  $('effect').textContent='味方の攻撃！ −'+power();
+  const allyPower=power();
+  const win=allyPower>=(isDungeon?relics[expedition].power:enemy());
+  render(expedition);
+  const arena=document.querySelector('.arena');
+  arena.classList.add('hit');
+  $('effect').textContent=(isDungeon?'守護者と交戦中':'探索隊が攻撃')+'　戦力 '+allyPower;
   setTimeout(()=>{
-    const win=power()>=enemy();
-    state.team.forEach(i=>{state.units[i].xp+=win?2:1});
-    if(accrue())save();
-    state.gold+=win?12:3;
-    const milestone=win&&floor%5===0;
-    if(win)state.floor++;
-    if(milestone)state.tickets++;
-    const result='第 '+floor+' 層 '+(win?'勝利　+12 G':'敗北　+3 G')+(milestone?'・券 +1':'');
+    accrue();
+    let result;
+    if(isDungeon){
+      const item=relics[expedition];
+      result=item.enemy+'に敗北';
+      if(win&&restored(expedition)){
+        state.gold+=30;
+        result='再探索成功　+30 G';
+      }else if(win){
+        state.owned.push(shopSize+expedition);
+        result=expeditions[expedition].star+'を復元 ・ '+item.name+'を入手';
+        if(starCount()===expeditions.length)result+=' ／ 航路復元完了';
+      }
+    }else{
+      state.team.forEach(i=>{state.units[i].xp+=win?2:1;});
+      state.gold+=win?12:3;
+      const milestone=win&&floor%5===0;
+      if(win)state.floor++;
+      if(milestone)state.tickets++;
+      result='第 '+floor+' 層 '+(win?'勝利　+12 G':'敗北　+3 G')+(milestone?'・券 +1':'');
+    }
     record(result);
     $('effect').textContent=result;
-    document.querySelector('.arena').classList.remove('hit');
+    arena.classList.remove('hit');
     busy=false;
-    render();
-    if(dialog.open&&['編成','装備','戦歴'].includes(view))open(view);
-  },380);
+    activeExpedition=null;
+    render(expedition);
+  },isDungeon?1400:600);
 }
 function open(next,note=''){
   view=next;
@@ -260,9 +252,7 @@ function open(next,note=''){
   const contents={
     '編成':formation,
     '武器発掘':dungeonMenu,
-    '手動戦闘':combatPanel,
-    '戦闘結果':()=>'<button data-retry>次の戦闘</button>',
-    '装備':()=>'<p>装備する仲間 <select id="wearer">'+state.units.map((u,i)=>'<option value="'+i+'">'+name(u)+'</option>').join('')+'</select></p>'+gear.map((g,i)=>'<div class="entry"><img alt="" src="assets/gear-'+gearImage(i)+'.webp"><div class="info">'+g+'<small>戦力 +'+gearBonus(i)+'</small></div><button data-gear="'+i+'" '+(i>=shopSize&&!state.owned.includes(i)?'disabled':'')+'>'+(state.owned.includes(i)?'装備':i>=shopSize?'発掘で入手':'購入 '+(20+i*8)+' G')+'</button></div>').join(''),
+    '装備':equipment,
     'ガチャ':gachaPanel,
     '図鑑':gallery,
     '戦歴':()=>state.log.length?state.log.map(l=>'<div class="entry"></div>').join(''):'<p>戦闘やガチャの記録がここに残ります。</p>',
@@ -310,14 +300,13 @@ function equip(i,unitIndex){
   const cost=20+i*8;
   const owned=state.owned.includes(i);
   if(!owned&&i>=shopSize)return;
-  if(!owned&&state.gold<cost){open('装備','Gが足りません。');$('wearer').value=unitIndex;return;}
+  if(!owned&&state.gold<cost){open('装備','Gが足りません。');return;}
   if(!owned){state.gold-=cost;state.owned.push(i);}
   state.units.forEach(ally=>{if(ally.gear===i)ally.gear=null;});
   u.gear=i;
   record(name(u)+'が'+gear[i]+'を装備');
   render();
   open('装備',gear[i]+'を装備しました。');
-  $('wearer').value=unitIndex;
 }
 async function update(){
   open('更新','最新版を確認中…');
@@ -346,9 +335,8 @@ document.addEventListener('click',e=>{
     if(button.dataset.view==='編成')replaceSlot=null;
     open(button.dataset.view);
   }
-  if(button.dataset.delve!==undefined)startEncounter(Number(button.dataset.delve));
-  if(button.dataset.action)combatTurn(button.dataset.action);
-  if(button.hasAttribute('data-retry'))startEncounter();
+  if(button.dataset.delve!==undefined)battle(Number(button.dataset.delve));
+  if(button.dataset.wearer!==undefined){wearer=Number(button.dataset.wearer);open('装備');}
   if(button.dataset.gallery){galleryTab=button.dataset.gallery;open('図鑑');}
   if(button.dataset.card!==undefined)showCard(Number(button.dataset.card));
   if(button.dataset.replace!==undefined){
@@ -368,7 +356,7 @@ document.addEventListener('click',e=>{
     else {open('編成','先に出撃枠の「交代」を押してください。');return;}
     replaceSlot=null;save();render();open('編成');
   }
-  if(button.dataset.gear!==undefined)equip(Number(button.dataset.gear),Number($('wearer').value));
+  if(button.dataset.gear!==undefined)equip(Number(button.dataset.gear),wearer);
   if(button.dataset.draw)draw(button.dataset.draw);
   if(button.id==='claim'){
     accrue();
@@ -384,15 +372,14 @@ document.addEventListener('change',e=>{
   else return;
   open('編成');
 });
-dialog.addEventListener('close',()=>{encounter=null;});
-$('fight').onclick=()=>startEncounter();
+$('fight').onclick=()=>battle();
 $('auto').onclick=()=>{state.auto=!state.auto;save();render();if(state.auto&&!dialog.open)battle();};
 $('loot').onclick=()=>{if(accrue())save();render();open('放置報酬');};
 $('update').onclick=update;
-document.addEventListener('visibilitychange',()=>{if(accrue())save();render();});
+document.addEventListener('visibilitychange',()=>{if(accrue())save();render(activeExpedition);});
 setInterval(()=>{
-  if(accrue()){save();render();if(dialog.open&&view==='放置報酬')open(view);}
+  if(accrue()){save();render(activeExpedition);if(dialog.open&&view==='放置報酬')open(view);}
   if(state.auto&&!dialog.open)battle();
 },4300);
 accrue();save();render();
-$('effect').textContent='手動戦闘、または自動周回を選択';
+$('effect').textContent='探索先を選んで、星図を復元しよう';
