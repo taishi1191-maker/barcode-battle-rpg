@@ -1,13 +1,33 @@
 <!doctype html>
-<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102821"><title>雲渡りの遺跡RPG</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/crystal-180.png"><link rel="icon" href="assets/crystal-192.png"><meta name="apple-mobile-web-app-title" content="雲渡りの遺跡">
-<link rel="stylesheet" href="style.css?v=2.8.0">
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#132230">
+<title>雲渡りの遺跡</title>
+<link rel="stylesheet" href="adventure.css?v=3.0.0">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/crystal-180.png">
 <main>
-<header><div><small>雲渡りの遺跡 RPG</small><h1>雲渡りの遺跡</h1></div><button id="update">更新確認</button></header>
-<div class="currency"><span id="power"></span><span id="gold"></span></div>
-<section class="arena" aria-label="戦場"><div class="stage" id="stage"></div><div class="team" id="team"></div><div class="foes" id="foes"></div><p id="effect" role="status"></p></section>
-<section class="controls"><div class="bar"><button id="auto"></button><button id="loot">宝箱</button></div><button class="primary" id="fight">探索に出発</button><button id="dungeon" data-view="武器発掘">星図・武器発掘 <span id="stars"></span></button><a class="solo-link" href="solo.html">単独探索 <span>1人で出撃 ›</span></a></section>
-<nav><button data-view="編成">編成</button><button data-view="装備">装備</button><button data-view="ガチャ">ガチャ</button><button data-view="図鑑">図鑑</button><button data-view="戦歴">戦歴</button></nav>
+<header><span id="wallet"></span><button id="update">更新確認</button></header>
+<section id="setup">
+<h1>雲渡りの遺跡</h1>
+<div id="scout" class="scout"></div>
+<div class="tools"><button id="gacha">仲間ガチャ</button><button id="camp">放置報酬</button></div><h2>装備</h2><div id="loadout" class="slots"></div>
+<h2>ダンジョン</h2><div class="tools"><label>章 <select id="chapter"></select></label><label>区画 <select id="stage"></select></label></div><p id="stage-info"></p><button id="auto" aria-pressed="false">オート周回 OFF</button>
+<button id="launch" class="primary">出撃する</button>
+<p id="setup-note" role="status"></p>
+</section>
+<section id="combat" hidden>
+<div id="scene" class="scene">
+<div class="battle-head"><span id="battle-stage"></span><span id="clock"></span></div>
+<figure><img id="ally-art" alt=""><span id="ally-float"></span></figure>
+<figure><img id="foe-art" alt=""><span id="foe-float"></span></figure>
+</div>
+<div class="meters" id="meters"></div>
+<div class="result" id="result" role="status"></div>
+<h2>戦闘ログ</h2><ol id="log" class="log"></ol>
+<button id="leave" class="primary">撤退する</button>
+</section>
 </main>
-<dialog><header><h2 id="title"></h2><form method="dialog"><button aria-label="閉じる">×</button></form></header><section id="panel"></section></dialog>
-<script defer src="game.js?v=2.8.0"></script></html>
+<dialog><header><h2 id="picker-title"></h2><form method="dialog"><button aria-label="閉じる">×</button></form></header><div id="picker"></div></dialog>
+<script defer src="adventure.js?v=3.0.0"></script>
+</html>
